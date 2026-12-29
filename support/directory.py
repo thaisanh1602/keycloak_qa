@@ -1,6 +1,7 @@
 """Thư mục nhân viên (LDAP), và cách nối nó với Keycloak."""
 import socket
 import socketserver
+import sys
 import threading
 
 import ldap3
@@ -12,6 +13,10 @@ GROUPS_DN = f"ou=groups,{BASE_DN}"
 # Trùng với docker-compose.yml, chỉ dùng cho máy cá nhân
 ADMIN_DN = f"cn=admin,{BASE_DN}"
 ADMIN_PASSWORD = "local-only-ldap"
+
+# Trên Linux, container gọi vào máy qua card mạng của Docker nên phải nghe ở mọi địa chỉ.
+# Docker Desktop (Windows, macOS) chuyển tiếp tới 127.0.0.1, không cần mở ra mạng ngoài.
+LISTEN_ON = "0.0.0.0" if sys.platform.startswith("linux") else "127.0.0.1"
 
 
 class Directory:
@@ -102,7 +107,7 @@ class LdapLink:
         class Server(socketserver.ThreadingTCPServer):
             daemon_threads = True
 
-        self._server = Server(("127.0.0.1", 0), Relay)
+        self._server = Server((LISTEN_ON, 0), Relay)
         # Keycloak chạy trong Docker nên gọi về máy qua tên này
         self.url = f"ldap://host.docker.internal:{self._server.server_address[1]}"
         threading.Thread(target=self._server.serve_forever, daemon=True).start()

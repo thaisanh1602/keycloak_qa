@@ -11,7 +11,8 @@ services:
       interval: 3s
       retries: 20
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.4
+    # KC_VERSION=latest để thử bản mới nhất (dùng ở CI hàng tuần)
+    image: quay.io/keycloak/keycloak:${KC_VERSION:-26.8.4}
     command: start-dev --import-realm
     environment:
       KC_DB: postgres
@@ -21,6 +22,9 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: local-only-admin
+    extra_hosts:
+      # Trên Linux phải khai báo tên này; Docker Desktop thì có sẵn
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./realm:/opt/keycloak/data/import:ro
     ports:

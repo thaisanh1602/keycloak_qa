@@ -1,0 +1,41 @@
+# Hàng tuần chạy bộ test với Keycloak mới nhất, để biết sớm thay đổi trước khi nâng cấp.
+# Fail ở đây không có nghĩa là code hỏng: hãy đọc ghi chú nâng cấp của bản mới trước.
+name: latest-version
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"  # 8 giờ sáng thứ Hai, giờ Việt Nam
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Phiên bản Keycloak
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KC_VERSION: ${{ inputs.version || 'latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: ./setup.sh
+        env:
+          PLAYWRIGHT_FLAGS: --with-deps
+      - name: Phiên bản đang test
+        run: docker compose exec -T keycloak /opt/keycloak/bin/kc.sh --version | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: .venv/bin/python -m pytest -n 2
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

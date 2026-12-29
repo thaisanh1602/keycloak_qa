@@ -1,0 +1,30 @@
+# Lab phần mở rộng: Keycloak có cài quy tắc mật khẩu tự viết. Dữ liệu chỉ nằm trong container.
+name: keycloak-extension
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev
+    cpus: 3
+    mem_limit: 1100m
+    environment:
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-only-admin
+    volumes:
+      - ../extension/target/shop-password-policy.jar:/opt/keycloak/providers/shop-password-policy.jar:ro
+    ports:
+      - "127.0.0.1:8680:8080"
+      - "[::1]:8680:8080"
+    healthcheck:
+      # Image Keycloak không có curl nên dùng bash
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 3s
+      timeout: 5s
+      retries: 120

@@ -8,6 +8,7 @@ Token nằm ở máy chủ của ứng dụng. Trình duyệt chỉ giữ một 
 import base64
 import hashlib
 import secrets
+import sys
 import threading
 import time
 from urllib.parse import urlencode
@@ -23,6 +24,10 @@ PAGE = """<!doctype html><html lang="vi"><meta charset="utf-8"><title>{{ name }}
 <form method="post" action="/logout"><button>Đăng xuất</button></form>
 {% else %}<p data-testid="anonymous">Bạn chưa đăng nhập</p><a href="/login">Đăng nhập</a>
 {% endif %}</html>"""
+
+# Trên Linux, container gọi vào máy qua card mạng của Docker nên phải nghe ở mọi địa chỉ.
+# Docker Desktop (Windows, macOS) chuyển tiếp tới 127.0.0.1, không cần mở ra mạng ngoài.
+LISTEN_ON = "0.0.0.0" if sys.platform.startswith("linux") else "127.0.0.1"
 
 LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout"
 
@@ -46,7 +51,7 @@ class WebApp:
         self.http = httpx.Client(timeout=30)
         # Cookie của localhost dùng chung cho mọi cổng, nên mỗi ứng dụng cần tên riêng
         self.cookie = f"sid_{client_id}"
-        self.server = make_server("127.0.0.1", port, self._routes(), threaded=True,
+        self.server = make_server(LISTEN_ON, port, self._routes(), threaded=True,
                                   request_handler=QuietHandler)
         self.port = self.server.server_port
         self.url = f"http://localhost:{self.port}"

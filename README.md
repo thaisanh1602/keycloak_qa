@@ -1,22 +1,47 @@
 # keycloak-test-automation
 
-Bộ test tự động cho hệ thống đăng nhập Keycloak 26.8.4, viết bằng Python và pytest.
+Bộ test tự động cho hệ thống đăng nhập một lần Keycloak 26.8.4: OAuth 2.0, OpenID Connect, xác thực hai lớp, LDAP, phân quyền quản trị, nâng cấp phiên bản và chạy hai máy chủ.
+
+**Công cụ:** Python, pytest, Playwright, Docker Compose, GitHub Actions, Java và PIT cho phần mở rộng.
+
+| Nhóm | Số test case | Kiểm tra điều gì |
+| --- | --- | --- |
+| Giao thức đăng nhập, token | 22 | Mã dùng một lần, PKCE, chữ ký, thu hồi, đổi khóa |
+| Đăng nhập một lần, hai lớp | 14 | Hai ứng dụng mẫu, mã 6 số, passkey trên thiết bị ảo |
+| Bảo vệ tài khoản, LDAP, quản trị | 15 | Khóa tạm, quên mật khẩu, trùng email, vượt quyền |
+| Nâng cấp, hai máy chủ | 9 | 26.7.5 lên 26.8.4, khôi phục, tắt một máy |
+
+Mỗi test case gắn với một rủi ro và một điều khoản trong tài liệu chuẩn: xem [bảng truy vết](docs/traceability.md).
+
+## Một số phát hiện
+
+- **Nhân viên đã bị xóa khỏi LDAP vẫn giữ được phiên đang mở** với cấu hình mặc định, do bộ nhớ đệm. Tắt bộ nhớ đệm của LDAP thì bị chặn ngay.
+- **Nâng cấp lên 26.8.4 làm hỏng công cụ gọi API quản trị bằng client riêng**: token cũ dùng được nay nhận 401. Cách xử lý có trong [báo cáo nâng cấp](docs/upgrade-report.md).
+- **Khóa tài khoản không chặn ngay ở mọi nơi**: API chỉ tự kiểm tra chữ ký vẫn chấp nhận token tới khi hết hạn.
+- **Lệch chuẩn nhỏ**: sai mật khẩu client trả `unauthorized_client`, trong khi RFC 6749 quy định `invalid_client`.
+
+## Test có đáng tin không
+
+Test xanh chưa chắc đã kiểm tra đúng, nên với các nhóm chính, cấu hình được cố ý làm yếu (tắt PKCE, cho dùng lại mã 6 số, tự gộp tài khoản trùng email...) để chắc chắn test liên quan phải fail. Phần Java được đo bằng mutation testing: 20 trên 20 lỗi cài vào bị phát hiện.
 
 ## Cần có
 
-Docker Desktop đang chạy, Python 3.11, Windows PowerShell. Cổng 8180, 9180, 1390 và 8125 còn trống (thêm 5000, 5001 nếu chạy hai ứng dụng mẫu).
+Docker đang chạy, Python 3.11, khoảng 4 GB RAM trống cho Docker. Cổng 8180, 9180, 1390 và 8125 còn trống (thêm 5000, 5001 nếu chạy hai ứng dụng mẫu).
 
 ## Dựng môi trường
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File setup.ps1
+powershell -ExecutionPolicy Bypass -File setup.ps1    # Windows
+./setup.sh                                             # Linux, macOS
 ```
 
 Lệnh này khởi động Keycloak, PostgreSQL, OpenLDAP và Mailpit, tạo `.venv`, cài thư viện, tải Chromium và chờ Keycloak sẵn sàng.
 
-Thêm `-Reset` để xóa dữ liệu Keycloak và dựng lại từ đầu. Cần dùng khi sửa `realm/shop-realm.json`, vì file này chỉ được nạp khi realm chưa tồn tại. Tương tự với `ldap/employees.ldif`.
+Thêm `-Reset` (Windows) hoặc `--reset` (Linux, macOS) để xóa dữ liệu Keycloak và dựng lại từ đầu. Cần dùng khi sửa `realm/shop-realm.json`, vì file này chỉ được nạp khi realm chưa tồn tại. Tương tự với `ldap/employees.ldif`.
 
 ## Chạy test
+
+Trên Linux và macOS, thay `.venv\Scripts\python.exe` bằng `.venv/bin/python`.
 
 ```powershell
 .venv\Scripts\python.exe -m pytest          # tuần tự
@@ -59,16 +84,30 @@ Khi test trình duyệt fail, trace nằm trong `test-results/`. Mở bằng:
 .venv\Scripts\python.exe -m playwright show-trace test-results\...\trace.zip
 ```
 
-## Hai lab riêng
+## Các lab riêng
 
-Mỗi lab tự dựng Keycloak riêng rồi tự xóa khi xong, không đụng tới môi trường chính. Lệnh `pytest` thông thường không chạy hai lab này.
+Mỗi lab tự dựng Keycloak riêng rồi tự xóa khi xong, không đụng tới môi trường chính. Lệnh `pytest` thông thường không chạy các lab này.
 
 ```powershell
 .venv\Scripts\python.exe -m pytest labs/test_upgrade.py    # nâng cấp 26.7.5 lên 26.8.4, khoảng 6 phút
 .venv\Scripts\python.exe -m pytest labs/test_cluster.py    # hai máy chủ sau nginx, khoảng 2-3 phút
+
+mvn -f extension verify                                     # cần Java 17 và Maven
+.venv\Scripts\python.exe -m pytest labs/test_extension.py  # quy tắc mật khẩu tự viết
 ```
 
-Nên chạy lần lượt: mỗi Keycloak dùng tới 1,1 GB RAM. Cổng cần trống: 8580 cho lab nâng cấp; 8380, 8381, 8382 cho lab hai máy chủ. Kết quả nâng cấp được phân tích trong [docs/upgrade-report.md](docs/upgrade-report.md).
+Nên chạy lần lượt: mỗi Keycloak dùng tới 1,1 GB RAM. Cổng cần trống: 8580 cho lab nâng cấp; 8380, 8381, 8382 cho lab hai máy chủ; 8680 cho lab phần mở rộng. Kết quả nâng cấp được phân tích trong [docs/upgrade-report.md](docs/upgrade-report.md).
+
+## Phần mở rộng
+
+`extension/` là một quy tắc mật khẩu viết bằng Java: cấm mật khẩu chứa tên công ty, kể cả khi viết hoa, bỏ dấu hay thay ký tự (`$h0p`). Dùng trong realm: `forbiddenWords(shop,keycloak)`.
+
+`mvn verify` chạy unit test rồi mutation testing; dưới 90% thì build fail. Báo cáo nằm ở `extension/target/pit-reports/index.html`.
+
+## CI
+
+- `test.yml`: chạy mỗi lần push, gồm bộ test chính, phần mở rộng và hai lab.
+- `latest-version.yml`: sáng thứ Hai hàng tuần chạy bộ test chính với Keycloak mới nhất, để biết sớm thay đổi. Fail ở đây là tín hiệu cần đọc ghi chú nâng cấp, không hẳn là lỗi code.
 
 ## Hai ứng dụng mẫu
 
