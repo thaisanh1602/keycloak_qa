@@ -6,7 +6,8 @@ import httpx
 import pytest
 
 from admin_api import AdminApi
-from oidc import OidcClient, new_http_client
+from oidc import BASE_URL, OidcClient, new_http_client
+from webapp import WebApp, client_settings
 
 # Để pytest in rõ giá trị khi một kiểm tra trong support/checks.py fail
 pytest.register_assert_rewrite("checks")
@@ -94,6 +95,26 @@ def make_client(admin, http):
     yield make
     for realm, client_uuid in created:
         admin.delete_client(realm, client_uuid)
+
+
+@pytest.fixture
+def make_app(admin):
+    """Hàm chạy một ứng dụng web mẫu ở cổng trống và đăng ký nó với Keycloak."""
+    started = []
+
+    def make(name, realm="shop"):
+        app = WebApp(name, unique("web"), f"{BASE_URL}/realms/{realm}")
+        app.start()
+        started.append((app, realm, None))
+        client_uuid = admin.create_client(realm, app.client_id, **client_settings(app.port))
+        started[-1] = (app, realm, client_uuid)
+        return app
+
+    yield make
+    for app, realm, client_uuid in started:
+        app.stop()
+        if client_uuid:
+            admin.delete_client(realm, client_uuid)
 
 
 @pytest.fixture

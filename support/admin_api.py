@@ -93,6 +93,17 @@ class AdminApi:
     def delete_user(self, realm, user_id):
         self._delete(f"/{realm}/users/{user_id}")
 
+    def delete_session(self, realm, session_id):
+        self.request("DELETE", f"/{realm}/sessions/{session_id}")
+
+    # Luồng đăng nhập
+    def enable_login_step(self, realm, provider):
+        """Bật một bước đang tắt trong luồng đăng nhập bằng trình duyệt."""
+        path = f"/{realm}/authentication/flows/browser/executions"
+        step = next(step for step in self.request("GET", path).json()
+                    if step.get("providerId") == provider)
+        self.request("PUT", path, ok=(202, 204), json={**step, "requirement": "ALTERNATIVE"})
+
     # Client
     def create_client(self, realm, client_id, **fields):
         """Mặc định là public client bắt buộc PKCE, giống shop-web."""

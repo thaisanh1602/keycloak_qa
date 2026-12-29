@@ -69,8 +69,8 @@ Danh sách ban đầu có 55 test case (41 Cao, 14 Trung bình). Cách viết c�
 | OIDC-04 | Kết quả là chuyển hướng 302 về ứng dụng kèm `error=invalid_request`, không phải mã 400 |
 | TOK-01 | Access token ban đầu không có `aud`. Đã thêm audience mapper `shop-api` để kiểm tra đủ bốn điều kiện |
 | TOK-06 | "Không xin được token mới" chưa đủ. Cần ghi nhận access token cũ còn dùng được bao lâu, vì API tự kiểm tra chữ ký sẽ không biết tài khoản đã khóa |
-| SSO-02 | Mất phiên ở Keycloak chưa có nghĩa là ứng dụng B đã đăng xuất. B phải nhận được back-channel logout, và Keycloak trong Docker phải gọi được tới B trên máy |
-| SSO-04 | Tài liệu nêu thời gian chờ có thể kéo dài thêm 2 phút khi không dùng persistent user sessions. Phải xác nhận trước khi đặt thời gian chờ |
+| SSO-02 | Mất phiên ở Keycloak chưa có nghĩa là ứng dụng B đã đăng xuất. B phải nhận được back-channel logout. Ứng dụng mẫu nhận qua `host.docker.internal` |
+| SSO-04 | Tài liệu nêu thời gian chờ có thể kéo dài thêm 2 phút khi không dùng persistent user sessions. Đã xác nhận: ở đây không có 2 phút này |
 | MFA-02 | Mã vừa hết chu kỳ **vẫn được chấp nhận**, vì Keycloak cho lệch 1 chu kỳ. "Quá hạn" phải là mã cũ từ 2 chu kỳ trở lên |
 | ADM-03 | Chốt mã trả về (401 hay 403) khi chạy thật, vì token do realm khác cấp |
 | CLU-04 | Theo ghi chú nâng cấp, số lần sai nay mặc định lưu trong database. Test này bảo vệ thay đổi đó |
@@ -92,7 +92,7 @@ Tổng là 60 test case, 46 mức Cao.
 | Giai đoạn | Nhóm test | Số test | Trạng thái |
 | --- | --- | --- | --- |
 | 5 | OIDC, TOK | 22 | Xong |
-| 6 | SSO, MFA | 14 | Chưa |
+| 6 | SSO, MFA | 14 | Xong |
 | 7 | PRO, FED, ADM | 15 | Chưa |
 | 8 | UPG, CLU | 9 | Chưa |
 

@@ -3,7 +3,7 @@
 Ưu tiên: C là Cao, T là Trung bình. Trạng thái: **Tự động** là đã có test chạy được; *Thử tay* là đã thấy kết quả đúng nhưng chưa có test; Chưa là chưa làm.
 Tổng cộng 60 test case: 55 test ban đầu và 5 test thêm ở giai đoạn 3 (OIDC-11, OIDC-12, OIDC-13, TOK-09, SSO-07).
 
-Test tự động nằm ở `tests/test_oidc.py` và `tests/test_tokens.py`; mỗi test ghi mã và điều khoản trong docstring.
+Test tự động nằm ở `tests/test_oidc.py`, `test_tokens.py`, `test_sso.py` và `test_mfa.py`; mỗi test ghi mã và điều khoản trong docstring.
 
 ## 1. Rủi ro
 
@@ -69,25 +69,25 @@ Với hành vi không có tài liệu chuẩn quy định, cột Điều khoản
 
 | Test | ƯT | Điều khoản | Nội dung quy định | Trạng thái |
 | --- | --- | --- | --- | --- |
-| SSO-01 | C | OIDC Core §3.1.2.3 | Người đã đăng nhập không bắt buộc phải xác thực lại | Chưa |
-| SSO-02 | C | OIDC RP-Initiated Logout §2; Back-Channel Logout §2.7 | Ứng dụng nhận yêu cầu đăng xuất phải xóa phiên của mình | Chưa |
-| SSO-03 | T | OIDC Core §3.1.2.1 | `prompt=login`: nên yêu cầu xác thực lại | Chưa |
-| SSO-04 | T | Keycloak: Session and token timeouts | Phiên hết hạn khi không hoạt động | Chưa |
-| SSO-05 | C | Keycloak: Revoking active sessions | Xóa phiên làm refresh token mất hiệu lực | Chưa |
-| SSO-06 | C | OIDC Core §2 | `sub` xác định đúng người dùng của phiên | Chưa |
-| SSO-07 | C | OIDC RP-Initiated Logout §3 | Địa chỉ không khớp đăng ký thì không được chuyển hướng | *Thử tay* |
+| SSO-01 | C | OIDC Core §3.1.2.3 | Người đã đăng nhập không bắt buộc phải xác thực lại | **Tự động** |
+| SSO-02 | C | OIDC RP-Initiated Logout §2; Back-Channel Logout §2.7 | Ứng dụng nhận yêu cầu đăng xuất phải xóa phiên của mình | **Tự động** |
+| SSO-03 | T | OIDC Core §3.1.2.1 | `prompt=login`: nên yêu cầu xác thực lại | **Tự động** |
+| SSO-04 | T | Keycloak: Session and token timeouts | Phiên hết hạn khi không hoạt động | **Tự động** |
+| SSO-05 | C | Keycloak: Revoking active sessions | Xóa phiên làm refresh token mất hiệu lực | **Tự động** |
+| SSO-06 | C | OIDC Core §2 | `sub` xác định đúng người dùng của phiên | **Tự động** |
+| SSO-07 | C | OIDC RP-Initiated Logout §3 | Địa chỉ không khớp đăng ký thì không được chuyển hướng | **Tự động** |
 
 ### Xác thực hai lớp
 
 | Test | ƯT | Điều khoản | Nội dung quy định | Trạng thái |
 | --- | --- | --- | --- | --- |
-| MFA-01 | C | RFC 6238 §4.2 | Cách tính mã theo thời gian | Chưa |
-| MFA-02 | C | RFC 6238 §5.2 | Chỉ nên cho lệch tối đa một chu kỳ | Chưa |
-| MFA-03 | C | RFC 6238 §5.2 | Không được chấp nhận cùng một mã lần thứ hai | Chưa |
-| MFA-04 | C | Keycloak: Creating an OTP | Bắt buộc cài đặt trước khi vào | Chưa |
-| MFA-05 | T | WebAuthn §7.2 (số mục chưa đối chiếu) | Các bước kiểm tra phản hồi của passkey | Chưa |
-| MFA-06 | T | Keycloak: Recovery Codes | Mỗi mã khôi phục dùng một lần | Chưa |
-| MFA-07 | C | OIDC Core §3.1.2.3 | Phải xác thực xong mới cấp mã | Chưa |
+| MFA-01 | C | RFC 6238 §4.2 | Cách tính mã theo thời gian | **Tự động** |
+| MFA-02 | C | RFC 6238 §5.2 | Chỉ nên cho lệch tối đa một chu kỳ | **Tự động** |
+| MFA-03 | C | RFC 6238 §5.2 | Không được chấp nhận cùng một mã lần thứ hai | **Tự động** |
+| MFA-04 | C | Keycloak: Creating an OTP | Bắt buộc cài đặt trước khi vào | **Tự động** |
+| MFA-05 | T | WebAuthn §7.2 (số mục chưa đối chiếu) | Các bước kiểm tra phản hồi của passkey | **Tự động** |
+| MFA-06 | T | Keycloak: Recovery Codes | Mỗi mã khôi phục dùng một lần | **Tự động** |
+| MFA-07 | C | OIDC Core §3.1.2.3 | Phải xác thực xong mới cấp mã | **Tự động** |
 
 ### Bảo vệ tài khoản
 
@@ -135,7 +135,7 @@ Với hành vi không có tài liệu chuẩn quy định, cột Điều khoản
 
 ## 3. Hành vi đáng chú ý khi chạy thật
 
-Quan sát trên Keycloak 26.8.4 khi viết nhóm OIDC và TOK.
+Quan sát trên Keycloak 26.8.4 khi viết test.
 
 | Test | Đã thấy | Ý nghĩa |
 | --- | --- | --- |
@@ -144,6 +144,12 @@ Quan sát trên Keycloak 26.8.4 khi viết nhóm OIDC và TOK.
 | TOK-04 | Dùng lại refresh token cũ thì cả phiên của ứng dụng bị hủy, kể cả token mới | Người dùng thật phải đăng nhập lại; kẻ trộm mất quyền |
 | TOK-05 | Chỉ client có tên trong `aud` hỏi được trạng thái access token; client khác luôn nhận `active: false` | Test phải kiểm tra `active: true` trước khi thu hồi, nếu không sẽ đạt giả |
 | TOK-06 | Khóa tài khoản: Keycloak từ chối access token ngay, nhưng API tự kiểm tra chữ ký vẫn chấp nhận đến khi hết hạn (mặc định 5 phút) | Thao tác nhạy cảm nên hỏi Keycloak thay vì chỉ kiểm tra chữ ký |
+| SSO-02 | Keycloak gọi thẳng tới ứng dụng B để báo đăng xuất, B mất phiên ngay dù access token còn hạn | Ứng dụng không khai báo địa chỉ nhận báo sẽ còn phiên cho đến khi phải gia hạn token |
+| SSO-04 | Phiên hết hạn trong vòng 15 giây khi đặt 12 giây | Không có thêm 2 phút chờ, vì phiên được lưu trong database (persistent user sessions) |
+| MFA-02 | Mã của chu kỳ trước vẫn được nhận, mã cũ hai chu kỳ thì không | Đúng giới hạn lệch một chu kỳ của RFC 6238 §5.2 |
+| MFA-06 | Keycloak hỏi mã khôi phục theo thứ tự; bước này mặc định tắt trong luồng đăng nhập | Cài mã khôi phục mà chưa bật bước đăng nhập thì mã không có tác dụng |
+
+Khi tạo realm bằng API, Keycloak bỏ qua `otpPolicyLookAheadWindow` và `otpPolicyCodeReusable` nếu không gửi kèm `otpPolicyType`, và không báo lỗi. Hãy đọc lại cấu hình sau khi đặt.
 
 ## 4. Nguồn
 

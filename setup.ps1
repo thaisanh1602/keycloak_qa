@@ -22,6 +22,8 @@ if (-not (Test-Path .venv\Scripts\python.exe)) {
 }
 .venv\Scripts\python.exe -m pip install --quiet --disable-pip-version-check -r requirements.txt
 Assert-LastExit 'pip install'
+.venv\Scripts\python.exe -m playwright install chromium
+Assert-LastExit 'playwright install'
 
 # An open port does not mean Keycloak is ready, so wait for status UP.
 Write-Host 'Waiting for Keycloak...'

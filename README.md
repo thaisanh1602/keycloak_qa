@@ -4,7 +4,7 @@ Bộ test tự động cho hệ thống đăng nhập Keycloak 26.8.4, viết b�
 
 ## Cần có
 
-Docker Desktop đang chạy, Python 3.11, Windows PowerShell. Cổng 8180 và 9180 còn trống.
+Docker Desktop đang chạy, Python 3.11, Windows PowerShell. Cổng 8180 và 9180 còn trống (thêm 5000, 5001 nếu chạy hai ứng dụng mẫu).
 
 ## Dựng môi trường
 
@@ -12,7 +12,7 @@ Docker Desktop đang chạy, Python 3.11, Windows PowerShell. Cổng 8180 và 91
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
-Lệnh này khởi động Keycloak và PostgreSQL, tạo `.venv`, cài thư viện và chờ Keycloak sẵn sàng.
+Lệnh này khởi động Keycloak và PostgreSQL, tạo `.venv`, cài thư viện, tải Chromium và chờ Keycloak sẵn sàng.
 
 Thêm `-Reset` để xóa dữ liệu Keycloak và dựng lại từ đầu. Cần dùng khi sửa `realm/shop-realm.json`, vì file này chỉ được nạp khi realm chưa tồn tại.
 
@@ -34,9 +34,10 @@ Fixture nằm trong `conftest.py`. Dữ liệu được xóa khi test xong, kể
 | `make_user(realm, password, ...)` | Tạo thêm người dùng, hoặc người dùng trong realm khác |
 | `make_realm(accessTokenLifespan=7, ...)` | Tạo realm riêng khi cần đổi cấu hình |
 | `make_client(realm, secret, ...)` | Tạo thêm ứng dụng; có `secret` thì là ứng dụng có mật khẩu |
+| `make_app(name, realm)` | Chạy một ứng dụng web mẫu và đăng ký nó với Keycloak |
 | `admin` | Gọi API quản trị |
 
-`support/checks.py` có sẵn các bước kiểm tra từ chối: đúng mã lỗi và không có token nào lọt ra.
+`support/checks.py` có sẵn các bước kiểm tra từ chối: đúng mã lỗi và không có token nào lọt ra. `support/browser.py` có các thao tác trên trang đăng nhập và ứng dụng sinh mã 6 số.
 
 ```python
 def test_vi_du(make_realm, make_user):
@@ -47,6 +48,24 @@ def test_vi_du(make_realm, make_user):
 ```
 
 Nếu dừng test đột ngột (tắt cửa sổ), realm `test-...` và người dùng `user-...` có thể còn sót. Chạy `setup.ps1 -Reset` để xóa.
+
+Test đăng nhập một lần và hai lớp mở trình duyệt Chromium ẩn. Mỗi tiến trình mở một trình duyệt, nên máy ít RAM thì dùng `-n 2`. Muốn nhìn trình duyệt chạy, thêm `--headed --slowmo 500`.
+
+Khi test trình duyệt fail, trace nằm trong `test-results/`. Mở bằng:
+
+```powershell
+.venv\Scripts\python.exe -m playwright show-trace test-results\...\trace.zip
+```
+
+## Hai ứng dụng mẫu
+
+`apps/webapp.py` là ứng dụng Flask nhỏ, chạy thành hai bản khác nhau để thử đăng nhập một lần:
+
+```powershell
+.venv\Scripts\python.exe apps/webapp.py
+```
+
+Mở http://localhost:5000, đăng nhập `alice` / `alice-password`, rồi mở http://localhost:5001/account: không bị hỏi mật khẩu. Đăng xuất ở một bên thì bên kia cũng mất phiên. Khi chạy test, mỗi test tự tạo ứng dụng riêng ở cổng trống.
 
 ## Tìm hiểu luồng đăng nhập
 

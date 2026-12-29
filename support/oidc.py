@@ -112,6 +112,11 @@ class OidcClient:
         assert reply.status_code == 200, reply.text
         return reply.json()
 
+    def start_logout(self, id_token, return_to):
+        """Mở địa chỉ đăng xuất, không đi theo chuyển hướng."""
+        return self.http.get(f"{self.endpoint}/logout", params={
+            "id_token_hint": id_token, "post_logout_redirect_uri": return_to})
+
     def userinfo(self, access_token):
         return self.http.get(f"{self.endpoint}/userinfo",
                              headers={"Authorization": f"Bearer {access_token}"})

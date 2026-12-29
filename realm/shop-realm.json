@@ -9,7 +9,12 @@
     "standardFlowEnabled": true,
     "directAccessGrantsEnabled": false,
     "redirectUris": ["http://localhost:5000/callback"],
-    "attributes": { "pkce.code.challenge.method": "S256" },
+    "attributes": {
+      "pkce.code.challenge.method": "S256",
+      "post.logout.redirect.uris": "http://localhost:5000/",
+      "backchannel.logout.url": "http://host.docker.internal:5000/backchannel-logout",
+      "backchannel.logout.session.required": "true"
+    },
     "protocolMappers": [{
       "name": "shop-api-audience",
       "protocol": "openid-connect",
@@ -21,6 +26,18 @@
         "id.token.claim": "false"
       }
     }]
+  }, {
+    "clientId": "shop-support",
+    "publicClient": true,
+    "standardFlowEnabled": true,
+    "directAccessGrantsEnabled": false,
+    "redirectUris": ["http://localhost:5001/callback"],
+    "attributes": {
+      "pkce.code.challenge.method": "S256",
+      "post.logout.redirect.uris": "http://localhost:5001/",
+      "backchannel.logout.url": "http://host.docker.internal:5001/backchannel-logout",
+      "backchannel.logout.session.required": "true"
+    }
   }],
   "users": [{
     "username": "alice", "email": "alice@example.com",
