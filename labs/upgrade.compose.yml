@@ -1,0 +1,45 @@
+# Lab nâng cấp: một Keycloak, đổi phiên bản bằng biến KC_VERSION, giữ nguyên database.
+name: keycloak-upgrade
+services:
+  db:
+    image: postgres:18.3
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: local-only-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak"]
+      interval: 3s
+      retries: 20
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KC_VERSION:?Cần KC_VERSION}
+    command: start-dev
+    cpus: 3
+    mem_limit: 1100m
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: local-only-db
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-only-admin
+    ports:
+      - "127.0.0.1:8580:8080"
+      - "[::1]:8580:8080"
+    healthcheck:
+      # Image Keycloak không có curl nên dùng bash
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/localhost/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 3s
+      timeout: 5s
+      retries: 120
+    depends_on:
+      db:
+        condition: service_healthy

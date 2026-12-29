@@ -34,6 +34,9 @@ def pytest_sessionstart(session):
     # Khi chạy song song, chỉ tiến trình chính cần kiểm tra
     if hasattr(session.config, "workerinput") or session.config.option.collectonly:
         return
+    # Các lab tự dựng Keycloak riêng, không cần môi trường chính
+    if all(arg.replace("\\", "/").startswith("labs") for arg in session.config.args):
+        return
     try:
         ready = httpx.get(HEALTH_URL, timeout=10).json()["status"] == "UP"
     except (httpx.HTTPError, ValueError, KeyError):

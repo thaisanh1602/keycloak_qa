@@ -94,7 +94,7 @@ Tổng là 60 test case, 46 mức Cao.
 | 5 | OIDC, TOK | 22 | Xong |
 | 6 | SSO, MFA | 14 | Xong |
 | 7 | PRO, FED, ADM | 15 | Xong |
-| 8 | UPG, CLU | 9 | Chưa |
+| 8 | UPG, CLU | 9 | Xong |
 
 Trong mỗi nhóm, viết test mức Cao trước. Trạng thái từng test nằm ở bảng truy vết.
 
@@ -105,7 +105,7 @@ Trong mỗi nhóm, viết test mức Cao trước. Trạng thái từng test n�
 **Hoàn thành một nhóm:**
 
 - Mọi test mức Cao trong nhóm đạt, hoặc có lỗi đã ghi nhận kèm cách tái hiện.
-- Chạy 5 lần liên tiếp cho cùng kết quả. Test chập chờn được coi là test hỏng, không chạy lại cho đến khi xanh.
+- Chạy 5 lần liên tiếp cho cùng kết quả; hai lab ở giai đoạn 8 chạy 2 lần, vì mỗi lần mất vài phút. Test chập chờn được coi là test hỏng, không chạy lại cho đến khi xanh.
 - Bảng truy vết đã cập nhật.
 
 **Khi test fail:** ưu tiên nghi ngờ test và cấu hình, sau đó đối chiếu tài liệu chuẩn, cuối cùng mới kết luận là lỗi Keycloak. Lỗi bảo mật thật phải báo riêng cho dự án Keycloak, không mở issue công khai.

@@ -16,8 +16,9 @@ API_AUDIENCE_MAPPER = {
 
 
 class AdminApi:
-    def __init__(self, http):
+    def __init__(self, http, base_url=BASE_URL):
         self.http = http
+        self.base_url = base_url
         self._token = None
         self._renew_at = 0.0
 
@@ -25,7 +26,7 @@ class AdminApi:
         # Token quản trị chỉ sống khoảng 1 phút, nên xin lại trước khi hết hạn
         if time.monotonic() >= self._renew_at:
             reply = self.http.post(
-                f"{BASE_URL}/realms/master/protocol/openid-connect/token",
+                f"{self.base_url}/realms/master/protocol/openid-connect/token",
                 data={"grant_type": "password", "client_id": "admin-cli",
                       "username": ADMIN_USER, "password": ADMIN_PASSWORD})
             reply.raise_for_status()
@@ -35,7 +36,7 @@ class AdminApi:
         return {"Authorization": f"Bearer {self._token}"}
 
     def request(self, method, path, ok=(200, 201, 204), **options):
-        reply = self.http.request(method, f"{BASE_URL}/admin/realms{path}",
+        reply = self.http.request(method, f"{self.base_url}/admin/realms{path}",
                                   headers=self._headers(), **options)
         if reply.status_code not in ok:
             raise RuntimeError(f"{method} {path}: HTTP {reply.status_code} {reply.text}")
@@ -77,6 +78,12 @@ class AdminApi:
                             {"priority": [str(priority)], "enabled": ["true"],
                              "active": ["true"], "algorithm": ["RS256"]})
 
+    def grant_role(self, realm, user_id, name):
+        """Tạo vai trò trong realm nếu chưa có, rồi gán cho người dùng."""
+        self.request("POST", f"/{realm}/roles", json={"name": name}, ok=(201, 409))
+        role = self.request("GET", f"/{realm}/roles/{name}").json()
+        self.request("POST", f"/{realm}/users/{user_id}/role-mappings/realm", json=[role])
+
     # Quyền quản trị
     def grant_admin_role(self, realm, user_id, *roles):
         """Cấp quyền quản trị trong phạm vi một realm, ví dụ view-users, realm-admin."""
@@ -91,7 +98,7 @@ class AdminApi:
     # Nơi đăng nhập bên ngoài
     def add_identity_provider(self, realm, alias, provider_realm, client_id, secret, **fields):
         """Cho phép đăng nhập vào realm bằng tài khoản của provider_realm."""
-        public = f"{BASE_URL}/realms/{provider_realm}"
+        public = f"{self.base_url}/realms/{provider_realm}"
         # Keycloak tự gọi chính nó, nên dùng cổng bên trong container
         internal = f"http://localhost:8080/realms/{provider_realm}/protocol/openid-connect"
         self.request("POST", f"/{realm}/identity-provider/instances", json={

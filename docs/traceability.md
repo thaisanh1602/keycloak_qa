@@ -1,9 +1,9 @@
 # Bảng truy vết: rủi ro → test case → tài liệu chuẩn
 
-Ưu tiên: C là Cao, T là Trung bình. Trạng thái: **Tự động** là đã có test chạy được; *Thử tay* là đã thấy kết quả đúng nhưng chưa có test; Chưa là chưa làm.
+Ưu tiên: C là Cao, T là Trung bình. Trạng thái **Tự động** là đã có test chạy được.
 Tổng cộng 60 test case: 55 test ban đầu và 5 test thêm ở giai đoạn 3 (OIDC-11, OIDC-12, OIDC-13, TOK-09, SSO-07).
 
-Test tự động nằm ở `tests/test_oidc.py`, `test_tokens.py`, `test_sso.py`, `test_mfa.py`, `test_protection.py`, `test_federation.py` và `test_admin.py`; mỗi test ghi mã và điều khoản trong docstring.
+Test tự động nằm ở `tests/test_oidc.py`, `test_tokens.py`, `test_sso.py`, `test_mfa.py`, `test_protection.py`, `test_federation.py` và `test_admin.py`; nhóm UPG và CLU nằm ở `labs/`; mỗi test ghi mã và điều khoản trong docstring.
 
 ## 1. Rủi ro
 
@@ -123,15 +123,15 @@ Với hành vi không có tài liệu chuẩn quy định, cột Điều khoản
 
 | Test | ƯT | Điều khoản | Nội dung quy định | Trạng thái |
 | --- | --- | --- | --- | --- |
-| UPG-01 | C | Keycloak: Upgrading the Keycloak server | Dữ liệu được chuyển sang bản mới | Chưa |
-| UPG-02 | C | Keycloak: Upgrading the Keycloak server | Thông tin hai lớp được giữ | Chưa |
-| UPG-03 | C | Keycloak: Migrating to 26.8.0 | `view-clients` không còn thấy mật khẩu của client | Chưa |
-| UPG-04 | T | Keycloak: update-compatibility | Mã 0: nâng cấp cuốn chiếu được; mã 3: phải dừng hệ thống | Chưa |
-| UPG-05 | T | Keycloak: Preparing for an upgrade | Sao lưu trước khi nâng cấp | Chưa |
-| CLU-01 | C | Keycloak: Configuring distributed caches | Phiên dùng được trên mọi máy | Chưa |
-| CLU-02 | C | Keycloak: Configuring distributed caches | Phiên còn khi mất một máy | Chưa |
-| CLU-03 | T | Keycloak: Configuring distributed caches | Thay đổi được báo tới các máy khác | Chưa |
-| CLU-04 | C | Keycloak: Brute force attacks; ghi chú nâng cấp về login failures | Số lần sai được lưu chung | Chưa |
+| UPG-01 | C | Keycloak: Upgrading the Keycloak server | Dữ liệu được chuyển sang bản mới | **Tự động** |
+| UPG-02 | C | Keycloak: Upgrading the Keycloak server | Thông tin hai lớp được giữ | **Tự động** |
+| UPG-03 | C | Keycloak: Migrating to 26.8.0 | `view-clients` không còn thấy mật khẩu của client | **Tự động** |
+| UPG-04 | T | Keycloak: update-compatibility | Mã 0: nâng cấp cuốn chiếu được; mã 3: phải dừng hệ thống | **Tự động** |
+| UPG-05 | T | Keycloak: Preparing for an upgrade | Sao lưu trước khi nâng cấp | **Tự động** |
+| CLU-01 | C | Keycloak: Configuring distributed caches | Phiên dùng được trên mọi máy | **Tự động** |
+| CLU-02 | C | Keycloak: Configuring distributed caches | Phiên còn khi mất một máy | **Tự động** |
+| CLU-03 | T | Keycloak: Configuring distributed caches | Thay đổi được báo tới các máy khác | **Tự động** |
+| CLU-04 | C | Keycloak: Brute force attacks; ghi chú nâng cấp về login failures | Số lần sai được lưu chung | **Tự động** |
 
 ## 3. Hành vi đáng chú ý khi chạy thật
 
@@ -152,6 +152,9 @@ Quan sát trên Keycloak 26.8.4 khi viết test.
 | ADM-01 | API quản trị chỉ nhận token có scope `kc-admin-api`. Token của ứng dụng thường bị 401, kể cả khi người dùng là quản trị viên | Token trộm từ một ứng dụng không dùng được để quản trị. Theo ghi chú nâng cấp, thay đổi này có từ bản 26.8.2, nên cần kiểm tra ở giai đoạn 8 |
 | ADM-03 | Quản trị viên của realm A gọi sang realm B nhận 403 | Chốt được mã trả về mà test plan còn để ngỏ |
 | PRO-01 | Khi bị khóa tạm, trang vẫn báo "Invalid username or password" | Không cho kẻ dò mật khẩu biết tài khoản đang bị khóa, nhưng người dùng thật cũng không biết |
+| UPG-01, UPG-03 | Kết quả đầy đủ ở [báo cáo nâng cấp](upgrade-report.md) | Hai thay đổi có thể làm hỏng công cụ dùng API quản trị |
+| CLU-02, CLU-04 | Vẫn đạt khi hai máy không liên lạc với nhau (`KC_CACHE=local`), vì phiên và số lần nhập sai nằm trong database chung | Hai tính năng này không phụ thuộc bộ nhớ đệm |
+| CLU-01, CLU-03 | Fail khi hai máy không liên lạc với nhau: lần đăng nhập đang dở bị mất, và máy 2 giữ cấu hình cũ | Phải theo dõi kết nối giữa các máy, không chỉ kiểm tra từng máy còn sống |
 | MFA-06 | Keycloak hỏi mã khôi phục theo thứ tự; bước này mặc định tắt trong luồng đăng nhập | Cài mã khôi phục mà chưa bật bước đăng nhập thì mã không có tác dụng |
 
 Khi tạo realm bằng API, Keycloak bỏ qua `otpPolicyLookAheadWindow` và `otpPolicyCodeReusable` nếu không gửi kèm `otpPolicyType`, và không báo lỗi. Hãy đọc lại cấu hình sau khi đặt.

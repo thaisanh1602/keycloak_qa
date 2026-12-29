@@ -59,6 +59,17 @@ Khi test trình duyệt fail, trace nằm trong `test-results/`. Mở bằng:
 .venv\Scripts\python.exe -m playwright show-trace test-results\...\trace.zip
 ```
 
+## Hai lab riêng
+
+Mỗi lab tự dựng Keycloak riêng rồi tự xóa khi xong, không đụng tới môi trường chính. Lệnh `pytest` thông thường không chạy hai lab này.
+
+```powershell
+.venv\Scripts\python.exe -m pytest labs/test_upgrade.py    # nâng cấp 26.7.5 lên 26.8.4, khoảng 6 phút
+.venv\Scripts\python.exe -m pytest labs/test_cluster.py    # hai máy chủ sau nginx, khoảng 2-3 phút
+```
+
+Nên chạy lần lượt: mỗi Keycloak dùng tới 1,1 GB RAM. Cổng cần trống: 8580 cho lab nâng cấp; 8380, 8381, 8382 cho lab hai máy chủ. Kết quả nâng cấp được phân tích trong [docs/upgrade-report.md](docs/upgrade-report.md).
+
 ## Hai ứng dụng mẫu
 
 `apps/webapp.py` là ứng dụng Flask nhỏ, chạy thành hai bản khác nhau để thử đăng nhập một lần:
@@ -81,6 +92,7 @@ Mở http://localhost:5000, đăng nhập `alice` / `alice-password`, rồi mở
 
 - [Test plan](docs/test-plan.md): phạm vi, phân tích rủi ro, cách test
 - [Bảng truy vết](docs/traceability.md): rủi ro, test case, điều khoản chuẩn, trạng thái
+- [Báo cáo nâng cấp](docs/upgrade-report.md): thay đổi gì, ai bị ảnh hưởng, cách quay lại bản cũ
 
 ## Địa chỉ
 

@@ -25,6 +25,12 @@ def new_http_client(**options):
     return httpx.Client(verify=SSL_CONTEXT, timeout=30, **options)
 
 
+def allow_cookies_over_http(browser):
+    """Trình duyệt gửi cookie Secure tới http://localhost, httpx thì không."""
+    for cookie in browser.cookies.jar:
+        cookie.secure = False
+
+
 def new_pkce():
     """Trả về (code_verifier, code_challenge)."""
     verifier = secrets.token_urlsafe(48)
@@ -36,14 +42,17 @@ class OidcClient:
     """Một ứng dụng (client) trong một realm."""
 
     def __init__(self, http, realm, client_id="shop-web", redirect_uri=CALLBACK,
-                 secret=None):
+                 secret=None, base_url=BASE_URL, public_url=None):
+        """public_url: địa chỉ người dùng thấy, khi khác địa chỉ đang gọi (sau nginx)."""
         self.http = http
         self.realm = realm
         self.client_id = client_id
         self.redirect_uri = redirect_uri
         self.secret = secret
-        self.issuer = f"{BASE_URL}/realms/{realm}"
-        self.endpoint = f"{self.issuer}/protocol/openid-connect"
+        self.base_url = base_url
+        self.public_url = public_url or base_url
+        self.issuer = f"{self.public_url}/realms/{realm}"
+        self.endpoint = f"{base_url}/realms/{realm}/protocol/openid-connect"
 
     def auth_params(self, challenge, **changes):
         """Tham số bắt đầu đăng nhập. Truyền None để bỏ một tham số."""
@@ -58,20 +67,32 @@ class OidcClient:
             return browser.get(f"{self.endpoint}/auth",
                                params=self.auth_params(challenge, **changes))
 
-    def authorize(self, username, password, **changes):
-        """Đăng nhập như trình duyệt, trả về (tham số gửi về ứng dụng, code_verifier)."""
+    def authorize(self, username, password, otp=None, browser=None, submit_to=None, **changes):
+        """Đăng nhập như trình duyệt, trả về (tham số gửi về ứng dụng, code_verifier).
+
+        otp: mã 6 số, nếu Keycloak hỏi.
+        browser: dùng lại một trình duyệt để giữ cookie; đã có phiên thì không hỏi mật khẩu.
+        submit_to: ứng dụng ở máy chủ khác sẽ nhận form, khi chạy nhiều máy chủ.
+        """
+        if browser is None:
+            with new_http_client() as browser:
+                return self.authorize(username, password, otp, browser, submit_to, **changes)
         verifier, challenge = new_pkce()
-        with new_http_client() as browser:
-            page = browser.get(f"{self.endpoint}/auth",
-                               params=self.auth_params(challenge, **changes))
-            form = re.search(r'<form[^>]*action="([^"]+)"', page.text)
+        reply = browser.get(f"{self.endpoint}/auth", params=self.auth_params(challenge, **changes))
+        answers = [{"username": username, "password": password}]
+        if otp:
+            answers.append({"otp": otp})
+        for answer in answers:
+            if "location" in reply.headers:
+                break  # Còn phiên cũ, Keycloak trả mã luôn
+            form = re.search(r'<form[^>]*action="([^"]+)"', reply.text)
             if not form:
-                raise LoginFailed(f"Không có form đăng nhập, HTTP {page.status_code}")
-            # Trình duyệt gửi cookie Secure tới http://localhost, httpx thì không
-            for cookie in browser.cookies.jar:
-                cookie.secure = False
-            reply = browser.post(html.unescape(form[1]),
-                                 data={"username": username, "password": password})
+                raise LoginFailed(f"Không có form đăng nhập, HTTP {reply.status_code}")
+            action = html.unescape(form[1]).replace(
+                self.public_url, (submit_to or self).base_url, 1)
+            allow_cookies_over_http(browser)
+            reply = browser.post(action, data=answer)
+        allow_cookies_over_http(browser)
         location = reply.headers.get("location", "")
         answer = {key: value[0] for key, value in parse_qs(urlparse(location).query).items()}
         if not location.startswith(self.redirect_uri) or "code" not in answer:
@@ -121,9 +142,9 @@ class OidcClient:
         return self.http.get(f"{self.endpoint}/userinfo",
                              headers={"Authorization": f"Bearer {access_token}"})
 
-    def login(self, username, password):
+    def login(self, username, password, **options):
         """Đăng nhập trọn vẹn, trả về các token."""
-        reply = self.exchange(*self.get_code(username, password))
+        reply = self.exchange(*self.get_code(username, password, **options))
         assert reply.status_code == 200, reply.text
         return reply.json()
 
