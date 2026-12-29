@@ -6,6 +6,8 @@ import httpx
 import pytest
 
 from admin_api import AdminApi
+from directory import Directory
+from mail import Mailbox
 from oidc import BASE_URL, OidcClient, new_http_client
 from webapp import WebApp, client_settings
 
@@ -49,6 +51,26 @@ def http():
 @pytest.fixture(scope="session")
 def admin(http):
     return AdminApi(http)
+
+
+@pytest.fixture(scope="session")
+def mailbox(http):
+    return Mailbox(http)
+
+
+@pytest.fixture(scope="session")
+def directory():
+    """Thư mục nhân viên LDAP."""
+    return Directory()
+
+
+@pytest.fixture
+def employee(directory):
+    """Một nhân viên riêng trong LDAP, bị xóa khi test xong."""
+    uid, password = unique("nv"), secrets.token_urlsafe(12)
+    directory.add_employee(uid, password)
+    yield User(directory.dn(uid), uid, f"{uid}@shop.test", password)
+    directory.delete_employee(uid)
 
 
 @pytest.fixture(scope="session")

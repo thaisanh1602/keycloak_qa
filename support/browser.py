@@ -54,6 +54,22 @@ class Authenticator:
                                 "444444", "555555", "666666", "777777") if c not in nearby)
 
 
+def open_forgot_password(page, app):
+    page.goto(f"{app.url}/account")
+    page.get_by_role("link", name="Forgot Password?").click()
+
+
+def request_password_reset(page, email):
+    page.fill("#username", email)
+    page.get_by_role("button", name="Submit").click()
+
+
+def set_new_password(page, password):
+    page.fill("#password-new", password)
+    page.fill("#password-confirm", password)
+    page.get_by_role("button", name="Submit").click()
+
+
 def enter_otp(page, code):
     page.fill("#otp", code)
     page.click("#kc-login")

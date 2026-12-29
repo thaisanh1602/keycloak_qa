@@ -72,7 +72,7 @@ Danh sách ban đầu có 55 test case (41 Cao, 14 Trung bình). Cách viết c�
 | SSO-02 | Mất phiên ở Keycloak chưa có nghĩa là ứng dụng B đã đăng xuất. B phải nhận được back-channel logout. Ứng dụng mẫu nhận qua `host.docker.internal` |
 | SSO-04 | Tài liệu nêu thời gian chờ có thể kéo dài thêm 2 phút khi không dùng persistent user sessions. Đã xác nhận: ở đây không có 2 phút này |
 | MFA-02 | Mã vừa hết chu kỳ **vẫn được chấp nhận**, vì Keycloak cho lệch 1 chu kỳ. "Quá hạn" phải là mã cũ từ 2 chu kỳ trở lên |
-| ADM-03 | Chốt mã trả về (401 hay 403) khi chạy thật, vì token do realm khác cấp |
+| ADM-03 | Đã xác nhận: trả về 403 |
 | CLU-04 | Theo ghi chú nâng cấp, số lần sai nay mặc định lưu trong database. Test này bảo vệ thay đổi đó |
 
 **Đã thêm 5 test case**, vì danh sách ban đầu chưa kiểm tra các tình huống này:
@@ -93,7 +93,7 @@ Tổng là 60 test case, 46 mức Cao.
 | --- | --- | --- | --- |
 | 5 | OIDC, TOK | 22 | Xong |
 | 6 | SSO, MFA | 14 | Xong |
-| 7 | PRO, FED, ADM | 15 | Chưa |
+| 7 | PRO, FED, ADM | 15 | Xong |
 | 8 | UPG, CLU | 9 | Chưa |
 
 Trong mỗi nhóm, viết test mức Cao trước. Trạng thái từng test nằm ở bảng truy vết.

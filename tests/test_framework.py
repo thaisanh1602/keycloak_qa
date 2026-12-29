@@ -37,8 +37,9 @@ def test_realm_settings_are_isolated(admin, shop, user, make_realm, make_user):
     short = make_realm(accessTokenLifespan=7)
     other = make_user(short.realm)
 
-    assert short.login(other.username, other.password)["expires_in"] == 7
-    assert shop.login(user.username, user.password)["expires_in"] == 300
+    # Keycloak làm tròn theo giây, nên có thể thiếu 1
+    assert short.login(other.username, other.password)["expires_in"] in (6, 7)
+    assert shop.login(user.username, user.password)["expires_in"] in (299, 300)
     assert admin.get_realm("shop") == before
     # Người dùng của realm này không đăng nhập được ở realm kia
     with pytest.raises(LoginFailed):

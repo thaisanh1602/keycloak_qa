@@ -65,14 +65,63 @@ class AdminApi:
     def delete_realm(self, name):
         self._delete(f"/{name}")
 
+    def _add_component(self, realm, name, provider, provider_type, config, parent=None):
+        return self._create(f"/{realm}/components", {
+            "name": name, "providerId": provider, "providerType": provider_type,
+            "parentId": parent or self.get_realm(realm)["id"], "config": config})
+
     def add_signing_key(self, name, priority):
         """Thêm khóa RSA mới; khóa có priority cao nhất được dùng để ký."""
-        realm_id = self.get_realm(name)["id"]
-        self._create(f"/{name}/components", {
-            "name": f"rsa-{priority}", "providerId": "rsa-generated",
-            "providerType": "org.keycloak.keys.KeyProvider", "parentId": realm_id,
-            "config": {"priority": [str(priority)], "enabled": ["true"],
-                       "active": ["true"], "algorithm": ["RS256"]}})
+        self._add_component(name, f"rsa-{priority}", "rsa-generated",
+                            "org.keycloak.keys.KeyProvider",
+                            {"priority": [str(priority)], "enabled": ["true"],
+                             "active": ["true"], "algorithm": ["RS256"]})
+
+    # Quyền quản trị
+    def grant_admin_role(self, realm, user_id, *roles):
+        """Cấp quyền quản trị trong phạm vi một realm, ví dụ view-users, realm-admin."""
+        client = self.request("GET", f"/{realm}/clients",
+                              params={"clientId": "realm-management"}).json()[0]["id"]
+        path = f"/{realm}/users/{user_id}/role-mappings/clients/{client}"
+        self.request("POST", path, json=[
+            self.request("GET", f"/{realm}/clients/{client}/roles/{role}").json()
+            for role in roles])
+        return path
+
+    # Nơi đăng nhập bên ngoài
+    def add_identity_provider(self, realm, alias, provider_realm, client_id, secret, **fields):
+        """Cho phép đăng nhập vào realm bằng tài khoản của provider_realm."""
+        public = f"{BASE_URL}/realms/{provider_realm}"
+        # Keycloak tự gọi chính nó, nên dùng cổng bên trong container
+        internal = f"http://localhost:8080/realms/{provider_realm}/protocol/openid-connect"
+        self.request("POST", f"/{realm}/identity-provider/instances", json={
+            "alias": alias, "providerId": "oidc", "enabled": True, **fields,
+            "config": {"clientId": client_id, "clientSecret": secret,
+                       "clientAuthMethod": "client_secret_post", "issuer": public,
+                       "authorizationUrl": f"{public}/protocol/openid-connect/auth",
+                       "tokenUrl": f"{internal}/token", "jwksUrl": f"{internal}/certs",
+                       "useJwksUrl": "true", "validateSignature": "true",
+                       "defaultScope": "openid profile email"}})
+
+    def linked_accounts(self, realm, user_id):
+        return self.request("GET", f"/{realm}/users/{user_id}/federated-identity").json()
+
+    # LDAP
+    def add_ldap(self, realm, config):
+        ldap_id = self._add_component(realm, "ldap", "ldap",
+                                      "org.keycloak.storage.UserStorageProvider", config)
+        # Mặc định Keycloak lấy tên từ cn, tức cả họ lẫn tên
+        mapper = next(item for item in self.request(
+            "GET", f"/{realm}/components", params={"parent": ldap_id}).json()
+            if item["name"] == "first name")
+        mapper["config"]["ldap.attribute"] = ["givenName"]
+        self.request("PUT", f"/{realm}/components/{mapper['id']}", json=mapper)
+        return ldap_id
+
+    def add_ldap_role_mapper(self, realm, ldap_id, config):
+        self._add_component(realm, "roles", "role-ldap-mapper",
+                            "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+                            config, parent=ldap_id)
 
     # Người dùng
     def create_user(self, realm, username, password, **fields):

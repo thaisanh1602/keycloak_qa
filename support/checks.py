@@ -4,10 +4,11 @@ from urllib.parse import parse_qs, urlparse
 
 def assert_no_token(reply, *errors, status=400):
     """Yêu cầu token bị từ chối đúng lỗi, và không có token nào lọt ra."""
-    assert reply.status_code == status, reply.text
     body = reply.json()
-    assert body["error"] in errors
-    assert not [key for key in body if key.endswith("_token")]
+    # Chỉ xét tên trường, để token không bị in ra log khi test fail
+    leaked = [key for key in body if key.endswith("_token")]
+    assert not leaked
+    assert (reply.status_code, body["error"]) in [(status, error) for error in errors]
 
 
 def assert_login_refused(reply, app, error, state):

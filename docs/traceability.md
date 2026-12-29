@@ -3,7 +3,7 @@
 Ưu tiên: C là Cao, T là Trung bình. Trạng thái: **Tự động** là đã có test chạy được; *Thử tay* là đã thấy kết quả đúng nhưng chưa có test; Chưa là chưa làm.
 Tổng cộng 60 test case: 55 test ban đầu và 5 test thêm ở giai đoạn 3 (OIDC-11, OIDC-12, OIDC-13, TOK-09, SSO-07).
 
-Test tự động nằm ở `tests/test_oidc.py`, `test_tokens.py`, `test_sso.py` và `test_mfa.py`; mỗi test ghi mã và điều khoản trong docstring.
+Test tự động nằm ở `tests/test_oidc.py`, `test_tokens.py`, `test_sso.py`, `test_mfa.py`, `test_protection.py`, `test_federation.py` và `test_admin.py`; mỗi test ghi mã và điều khoản trong docstring.
 
 ## 1. Rủi ro
 
@@ -93,31 +93,31 @@ Với hành vi không có tài liệu chuẩn quy định, cột Điều khoản
 
 | Test | ƯT | Điều khoản | Nội dung quy định | Trạng thái |
 | --- | --- | --- | --- | --- |
-| PRO-01 | C | RFC 6749 §10.10; Keycloak: Brute force attacks | Phải chống dò thông tin đăng nhập | Chưa |
-| PRO-02 | T | Keycloak: Brute force attacks | Khóa tạm tự hết hạn | Chưa |
-| PRO-03 | C | OWASP Forgot Password Cheat Sheet | Thông báo giống nhau dù tài khoản có tồn tại hay không | Chưa |
-| PRO-04 | C | OWASP Forgot Password Cheat Sheet | Liên kết chỉ dùng một lần và có hạn | Chưa |
-| PRO-05 | T | Keycloak: Password policies | Mật khẩu mới phải đạt quy tắc | Chưa |
+| PRO-01 | C | RFC 6749 §10.10; Keycloak: Brute force attacks | Phải chống dò thông tin đăng nhập | **Tự động** |
+| PRO-02 | T | Keycloak: Brute force attacks | Khóa tạm tự hết hạn | **Tự động** |
+| PRO-03 | C | OWASP Forgot Password Cheat Sheet | Thông báo giống nhau dù tài khoản có tồn tại hay không | **Tự động** |
+| PRO-04 | C | OWASP Forgot Password Cheat Sheet | Liên kết chỉ dùng một lần và có hạn | **Tự động** |
+| PRO-05 | T | Keycloak: Password policies | Mật khẩu mới phải đạt quy tắc | **Tự động** |
 
 ### LDAP và nơi đăng nhập bên ngoài
 
 | Test | ƯT | Điều khoản | Nội dung quy định | Trạng thái |
 | --- | --- | --- | --- | --- |
-| FED-01 | C | Keycloak: Configuring federated LDAP storage | Đăng nhập bằng tài khoản LDAP | Chưa |
-| FED-02 | C | Keycloak: Configuring federated LDAP storage | Mật khẩu được kiểm tra tại LDAP | Chưa |
-| FED-03 | C | Keycloak: Synchronizing LDAP users to Keycloak | Người dùng bị xóa ở LDAP | Chưa |
-| FED-04 | T | Keycloak: Configuring federated LDAP storage | Hành vi khi mất kết nối LDAP; cần xác nhận khi chạy | Chưa |
-| FED-05 | T | Keycloak: LDAP mappers | Nhóm LDAP thành vai trò | Chưa |
-| FED-06 | C | OIDC Core §5.7; Keycloak: Default first login flow authenticators | Chỉ `iss` và `sub` xác định người dùng, email thì không | Chưa |
+| FED-01 | C | Keycloak: Configuring federated LDAP storage | Đăng nhập bằng tài khoản LDAP | **Tự động** |
+| FED-02 | C | Keycloak: Configuring federated LDAP storage | Mật khẩu được kiểm tra tại LDAP | **Tự động** |
+| FED-03 | C | Keycloak: Synchronizing LDAP users to Keycloak | Người dùng bị xóa ở LDAP | **Tự động** |
+| FED-04 | T | Keycloak: Configuring federated LDAP storage | Hành vi khi mất kết nối LDAP | **Tự động** |
+| FED-05 | T | Keycloak: LDAP mappers | Nhóm LDAP thành vai trò | **Tự động** |
+| FED-06 | C | OIDC Core §5.7; Keycloak: Default first login flow authenticators | Chỉ `iss` và `sub` xác định người dùng, email thì không | **Tự động** |
 
 ### Phân quyền quản trị
 
 | Test | ƯT | Điều khoản | Nội dung quy định | Trạng thái |
 | --- | --- | --- | --- | --- |
-| ADM-01 | C | RFC 9110 §15.5.4 | Hiểu yêu cầu nhưng từ chối thì trả 403 | Chưa |
-| ADM-02 | C | RFC 9110 §15.5.4; Keycloak: Granting admin roles to users | Quyền xem không bao gồm quyền sửa | Chưa |
-| ADM-03 | C | Keycloak: Dedicated realm admin consoles | Quản trị viên của realm chỉ quản lý realm đó | Chưa |
-| ADM-04 | C | Keycloak: Granting admin roles to users | Không tự cấp được quyền mình không có | Chưa |
+| ADM-01 | C | RFC 9110 §15.5.4; RFC 9700 §2.3 | Hiểu yêu cầu nhưng từ chối thì trả 403 | **Tự động** |
+| ADM-02 | C | RFC 9110 §15.5.4; Keycloak: Granting admin roles to users | Quyền xem không bao gồm quyền sửa | **Tự động** |
+| ADM-03 | C | Keycloak: Dedicated realm admin consoles | Quản trị viên của realm chỉ quản lý realm đó | **Tự động** |
+| ADM-04 | C | Keycloak: Granting admin roles to users | Không tự cấp được quyền mình không có | **Tự động** |
 
 ### Nâng cấp và hai máy chủ
 
@@ -147,6 +147,11 @@ Quan sát trên Keycloak 26.8.4 khi viết test.
 | SSO-02 | Keycloak gọi thẳng tới ứng dụng B để báo đăng xuất, B mất phiên ngay dù access token còn hạn | Ứng dụng không khai báo địa chỉ nhận báo sẽ còn phiên cho đến khi phải gia hạn token |
 | SSO-04 | Phiên hết hạn trong vòng 15 giây khi đặt 12 giây | Không có thêm 2 phút chờ, vì phiên được lưu trong database (persistent user sessions) |
 | MFA-02 | Mã của chu kỳ trước vẫn được nhận, mã cũ hai chu kỳ thì không | Đúng giới hạn lệch một chu kỳ của RFC 6238 §5.2 |
+| FED-03 | Với cấu hình mặc định, nhân viên bị xóa khỏi LDAP không đăng nhập lại được, nhưng **phiên đang mở vẫn gia hạn token được**. Đồng bộ toàn bộ (full sync) cũng không chặn. Tắt bộ nhớ đệm của LDAP (`NO_CACHE`) hoặc xóa bộ nhớ đệm thì bị chặn ngay | Khi cho nhân viên nghỉ việc, xóa ở LDAP là chưa đủ: cần xóa phiên trong Keycloak, hoặc dùng `NO_CACHE`. Chưa đo phiên kéo dài tối đa bao lâu |
+| FED-04 | LDAP mất kết nối: nhân viên đã từng đăng nhập thấy trang lỗi hệ thống (400), nhưng người chưa từng đăng nhập thấy "Invalid username or password" | Thông báo thứ hai dễ gây hiểu nhầm là gõ sai mật khẩu |
+| ADM-01 | API quản trị chỉ nhận token có scope `kc-admin-api`. Token của ứng dụng thường bị 401, kể cả khi người dùng là quản trị viên | Token trộm từ một ứng dụng không dùng được để quản trị. Theo ghi chú nâng cấp, thay đổi này có từ bản 26.8.2, nên cần kiểm tra ở giai đoạn 8 |
+| ADM-03 | Quản trị viên của realm A gọi sang realm B nhận 403 | Chốt được mã trả về mà test plan còn để ngỏ |
+| PRO-01 | Khi bị khóa tạm, trang vẫn báo "Invalid username or password" | Không cho kẻ dò mật khẩu biết tài khoản đang bị khóa, nhưng người dùng thật cũng không biết |
 | MFA-06 | Keycloak hỏi mã khôi phục theo thứ tự; bước này mặc định tắt trong luồng đăng nhập | Cài mã khôi phục mà chưa bật bước đăng nhập thì mã không có tác dụng |
 
 Khi tạo realm bằng API, Keycloak bỏ qua `otpPolicyLookAheadWindow` và `otpPolicyCodeReusable` nếu không gửi kèm `otpPolicyType`, và không báo lỗi. Hãy đọc lại cấu hình sau khi đặt.

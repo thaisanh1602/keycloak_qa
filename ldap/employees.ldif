@@ -1,0 +1,67 @@
+# 5 nhân viên và 2 nhóm mẫu, nạp khi LDAP khởi động lần đầu.
+# Mật khẩu chỉ dùng cho máy cá nhân. Test không sửa các mục này.
+dn: ou=people,dc=shop,dc=test
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=shop,dc=test
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=an.nguyen,ou=people,dc=shop,dc=test
+objectClass: inetOrgPerson
+uid: an.nguyen
+cn: An Nguyen
+givenName: An
+sn: Nguyen
+mail: an.nguyen@shop.test
+userPassword: an.nguyen-password
+
+dn: uid=binh.tran,ou=people,dc=shop,dc=test
+objectClass: inetOrgPerson
+uid: binh.tran
+cn: Binh Tran
+givenName: Binh
+sn: Tran
+mail: binh.tran@shop.test
+userPassword: binh.tran-password
+
+dn: uid=chi.le,ou=people,dc=shop,dc=test
+objectClass: inetOrgPerson
+uid: chi.le
+cn: Chi Le
+givenName: Chi
+sn: Le
+mail: chi.le@shop.test
+userPassword: chi.le-password
+
+dn: uid=dung.pham,ou=people,dc=shop,dc=test
+objectClass: inetOrgPerson
+uid: dung.pham
+cn: Dung Pham
+givenName: Dung
+sn: Pham
+mail: dung.pham@shop.test
+userPassword: dung.pham-password
+
+dn: uid=ha.vo,ou=people,dc=shop,dc=test
+objectClass: inetOrgPerson
+uid: ha.vo
+cn: Ha Vo
+givenName: Ha
+sn: Vo
+mail: ha.vo@shop.test
+userPassword: ha.vo-password
+
+dn: cn=sales,ou=groups,dc=shop,dc=test
+objectClass: groupOfNames
+cn: sales
+member: uid=an.nguyen,ou=people,dc=shop,dc=test
+member: uid=binh.tran,ou=people,dc=shop,dc=test
+member: uid=chi.le,ou=people,dc=shop,dc=test
+
+dn: cn=managers,ou=groups,dc=shop,dc=test
+objectClass: groupOfNames
+cn: managers
+member: uid=an.nguyen,ou=people,dc=shop,dc=test
+member: uid=ha.vo,ou=people,dc=shop,dc=test

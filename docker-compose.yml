@@ -31,3 +31,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  ldap:
+    image: osixia/openldap:2.6.15
+    environment:
+      OPENLDAP_BOOTSTRAP_ORGANIZATION: Shop
+      OPENLDAP_BOOTSTRAP_SUFFIX: dc=shop,dc=test
+      # Mật khẩu gốc: local-only-ldap
+      OPENLDAP_BOOTSTRAP_DATA_ROOT_PASSWORD_HASHED: "{SSHA}7X6DXDwvbNuLIXCIZAnbZA1sgN4JZU4wiUYW+A=="
+    volumes:
+      - ./ldap:/container/services/openldap-bootstrap/assets/ldif/data/custom:ro
+    ports:
+      - "127.0.0.1:1390:3890"
+    healthcheck:
+      test: ["CMD", "ldapwhoami", "-x", "-H", "ldap://localhost:3890"]
+      interval: 3s
+      retries: 20
+  mail:
+    # Nhận mọi email Keycloak gửi, không chuyển ra ngoài
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8125:8025"

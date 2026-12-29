@@ -13,7 +13,7 @@ if ($Reset) {
     docker compose down -v
     Assert-LastExit 'docker compose down'
 }
-docker compose up -d
+docker compose up -d --wait
 Assert-LastExit 'docker compose up'
 
 if (-not (Test-Path .venv\Scripts\python.exe)) {
