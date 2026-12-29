@@ -1,0 +1,33 @@
+name: keycloak-test
+services:
+  db:
+    image: postgres:18.3
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: local-only-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak"]
+      interval: 3s
+      retries: 20
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: local-only-db
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-only-admin
+    volumes:
+      - ./realm:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8180:8080"
+      # Windows thử IPv6 trước khi gọi localhost; thiếu dòng này mỗi kết nối chậm khoảng 2 giây
+      - "[::1]:8180:8080"
+      - "127.0.0.1:9180:9000"
+    depends_on:
+      db:
+        condition: service_healthy
